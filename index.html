@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elige tu Bono</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(ellipse at 20% 50%, #1a0a2e 0%, #0d0015 40%, #05000a 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Ambient glow orbs */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.3;
+            animation: orbFloat 8s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .orb-1 {
+            width: 400px; height: 400px;
+            background: #7c3aed;
+            top: -100px; left: -100px;
+            animation-delay: 0s;
+        }
+        .orb-2 {
+            width: 350px; height: 350px;
+            background: #a855f7;
+            bottom: -80px; right: -80px;
+            animation-delay: -3s;
+        }
+        .orb-3 {
+            width: 250px; height: 250px;
+            background: #c084fc;
+            top: 50%; left: 60%;
+            animation-delay: -5s;
+        }
+
+        @keyframes orbFloat {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -20px) scale(1.05); }
+            66% { transform: translate(-20px, 15px) scale(0.95); }
+        }
+
+        /* Butterfly canvas */
+        #butterflyCanvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Particles */
+        .particle {
+            position: fixed;
+            width: 3px;
+            height: 3px;
+            background: #c084fc;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1;
+            animation: particleFloat linear infinite;
+            opacity: 0;
+        }
+
+        @keyframes particleFloat {
+            0% { opacity: 0; transform: translateY(100vh) scale(0); }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { opacity: 0; transform: translateY(-10vh) scale(1); }
+        }
+
+        /* Main container */
+        .main-container {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(1.8rem, 5vw, 3.2rem);
+            color: #e9d5ff;
+            margin-bottom: 60px;
+            text-shadow: 0 0 40px rgba(168, 85, 247, 0.5), 0 0 80px rgba(168, 85, 247, 0.2);
+            animation: titleReveal 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+            transform: translateY(30px);
+            line-height: 1.4;
+        }
+
+        .title span {
+            display: inline-block;
+            background: linear-gradient(135deg, #c084fc, #e9d5ff, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        @keyframes titleReveal {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .cards-wrapper {
+            display: flex;
+            gap: 40px;
+            justify-content: center;
+            flex-wrap: wrap;
+            perspective: 1200px;
+        }
+
+        .card {
+            width: 280px;
+            height: 360px;
+            border-radius: 24px;
+            cursor: pointer;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+            animation: cardEntry 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+        }
+
+        .card:nth-child(1) { animation-delay: 0.3s; }
+        .card:nth-child(2) { animation-delay: 0.5s; }
+
+        @keyframes cardEntry {
+            from { opacity: 0; transform: translateY(60px) rotateX(15deg); }
+            to { opacity: 1; transform: translateY(0) rotateX(0); }
+        }
+
+        .card:hover {
+            transform: translateY(-12px) rotateY(5deg) rotateX(3deg) scale(1.03);
+        }
+
+        .card-inner {
+            width: 100%;
+            height: 100%;
+            border-radius: 24px;
+            background: linear-gradient(145deg, rgba(139, 92, 246, 0.15), rgba(88, 28, 135, 0.08));
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(168, 85, 247, 0.25);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+            box-shadow:
+                0 8px 32px rgba(88, 28, 135, 0.3),
+                0 0 60px rgba(168, 85, 247, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            transition: all 0.4s ease;
+        }
+
+        .card:hover .card-inner {
+            border-color: rgba(168, 85, 247, 0.5);
+            box-shadow:
+                0 16px 48px rgba(88, 28, 135, 0.4),
+                0 0 80px rgba(168, 85, 247, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.15);
+        }
+
+        .card-inner::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, rgba(168, 85, 247, 0.1), transparent 30%);
+            animation: cardShine 6s linear infinite;
+        }
+
+        @keyframes cardShine {
+            to { transform: rotate(360deg); }
+        }
+
+        .card-icon {
+            font-size: 4.5rem;
+            margin-bottom: 20px;
+            filter: drop-shadow(0 0 20px rgba(168, 85, 247, 0.5));
+            animation: iconPulse 3s ease-in-out infinite;
+            position: relative;
+            z-index: 2;
+        }
+
+        @keyframes iconPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+
+        .card-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            color: #e9d5ff;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            position: relative;
+            z-index: 2;
+            text-shadow: 0 0 20px rgba(168, 85, 247, 0.4);
+        }
+
+        .card-glow {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #a855f7, transparent);
+            border-radius: 2px;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .card:hover .card-glow {
+            opacity: 1;
+        }
+
+        /* Celebration overlay */
+        .celebration-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(5, 0, 10, 0.85);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .celebration-overlay.active {
+            display: flex;
+            animation: overlayIn 0.5s ease forwards;
+        }
+
+        @keyframes overlayIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .celebration-content {
+            text-align: center;
+            animation: celebrationPop 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            transform: scale(0.5);
+            opacity: 0;
+        }
+
+        @keyframes celebrationPop {
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .celebration-emoji {
+            font-size: 5rem;
+            display: block;
+            margin-bottom: 20px;
+            animation: emojiFloat 2s ease-in-out infinite;
+        }
+
+        @keyframes emojiFloat {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-10px) rotate(3deg); }
+            75% { transform: translateY(-5px) rotate(-3deg); }
+        }
+
+        .celebration-text {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2rem, 6vw, 3.5rem);
+            background: linear-gradient(135deg, #c084fc, #f0abfc, #e9d5ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+            text-shadow: none;
+        }
+
+        .celebration-sub {
+            color: #c4b5fd;
+            font-size: 1.1rem;
+            font-weight: 300;
+            margin-bottom: 40px;
+        }
+
+        .btn-back {
+            padding: 14px 40px;
+            border: 1px solid rgba(168, 85, 247, 0.4);
+            background: linear-gradient(145deg, rgba(139, 92, 246, 0.2), rgba(88, 28, 135, 0.1));
+            color: #e9d5ff;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-back:hover {
+            background: linear-gradient(145deg, rgba(139, 92, 246, 0.4), rgba(88, 28, 135, 0.2));
+            border-color: rgba(168, 85, 247, 0.7);
+            box-shadow: 0 0 30px rgba(168, 85, 247, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* Confetti */
+        .confetti-piece {
+            position: fixed;
+            z-index: 101;
+            pointer-events: none;
+            animation: confettiFall linear forwards;
+        }
+
+        @keyframes confettiFall {
+            0% { opacity: 1; transform: translateY(-10vh) rotate(0deg); }
+            100% { opacity: 0; transform: translateY(110vh) rotate(720deg); }
+        }
+
+        /* Stars sparkle */
+        .sparkle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 102;
+            animation: sparkleAnim 0.8s ease-out forwards;
+        }
+
+        @keyframes sparkleAnim {
+            0% { transform: scale(0) rotate(0deg); opacity: 1; }
+            100% { transform: scale(1.5) rotate(180deg); opacity: 0; }
+        }
+
+        /* ===== ADMIN TRIGGER BUTTON ===== */
+        .admin-trigger {
+            position: fixed;
+            top: 22px;
+            right: 22px;
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            background: rgba(30, 15, 50, 0.45);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            color: #c4b5fd;
+            font-size: 1.2rem;
+            cursor: pointer;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            opacity: 0.5;
+        }
+        .admin-trigger:hover {
+            opacity: 1;
+            border-color: rgba(168, 85, 247, 0.7);
+            box-shadow: 0 0 25px rgba(168, 85, 247, 0.4);
+            transform: scale(1.08);
+        }
+
+        /* ===== ADMIN MODAL (password + dashboard) ===== */
+        .admin-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(5, 0, 10, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 20px;
+        }
+        .admin-modal.active {
+            display: flex;
+            animation: overlayIn 0.4s ease forwards;
+        }
+
+        /* Password box */
+        .password-box {
+            text-align: center;
+            animation: celebrationPop 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            transform: scale(0.85);
+            opacity: 0;
+        }
+        .password-box h3 {
+            font-family: 'Playfair Display', serif;
+            color: #e9d5ff;
+            font-size: 1.6rem;
+            margin-bottom: 8px;
+        }
+        .password-box p {
+            color: #a78bfa;
+            font-size: 0.85rem;
+            margin-bottom: 22px;
+            font-weight: 300;
+        }
+        .password-box input {
+            width: 220px;
+            text-align: center;
+            padding: 13px 18px;
+            border-radius: 50px;
+            border: 1px solid rgba(168, 85, 247, 0.4);
+            background: rgba(20, 8, 38, 0.7);
+            color: #e9d5ff;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            letter-spacing: 4px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        .password-box input:focus {
+            border-color: rgba(168, 85, 247, 0.8);
+            box-shadow: 0 0 25px rgba(168, 85, 247, 0.3);
+        }
+        .pwd-error {
+            color: #f87171;
+            font-size: 0.8rem;
+            margin-top: 12px;
+            min-height: 18px;
+        }
+
+        /* Dashboard */
+        .dashboard {
+            width: 100%;
+            max-width: 560px;
+            max-height: 86vh;
+            overflow-y: auto;
+            border-radius: 26px;
+            background: linear-gradient(145deg, rgba(35, 18, 60, 0.9), rgba(18, 8, 35, 0.92));
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            box-shadow: 0 24px 70px rgba(0,0,0,0.6), 0 0 60px rgba(168, 85, 247, 0.15);
+            padding: 30px;
+            animation: celebrationPop 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            transform: scale(0.9);
+            opacity: 0;
+        }
+        .dashboard::-webkit-scrollbar { width: 8px; }
+        .dashboard::-webkit-scrollbar-track { background: transparent; }
+        .dashboard::-webkit-scrollbar-thumb { background: rgba(168,85,247,0.4); border-radius: 4px; }
+
+        .dash-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+        .dash-header h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.6rem;
+            background: linear-gradient(135deg, #c084fc, #e9d5ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .dash-close {
+            width: 34px; height: 34px;
+            border-radius: 50%;
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            background: transparent;
+            color: #c4b5fd;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+        .dash-close:hover { background: rgba(168,85,247,0.2); }
+
+        .dash-total {
+            text-align: center;
+            margin-bottom: 26px;
+            padding: 18px;
+            border-radius: 18px;
+            background: rgba(124, 58, 237, 0.12);
+            border: 1px solid rgba(168, 85, 247, 0.2);
+        }
+        .dash-total .num {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.8rem;
+            color: #e9d5ff;
+            line-height: 1;
+        }
+        .dash-total .lbl {
+            color: #a78bfa;
+            font-size: 0.85rem;
+            margin-top: 4px;
+            font-weight: 300;
+        }
+
+        .stat-cards {
+            display: flex;
+            gap: 14px;
+            margin-bottom: 26px;
+        }
+        .stat-card {
+            flex: 1;
+            border-radius: 18px;
+            padding: 18px 14px;
+            text-align: center;
+            border: 1px solid rgba(168, 85, 247, 0.25);
+            background: rgba(30, 15, 50, 0.5);
+            transition: all 0.3s ease;
+        }
+        .stat-card .ico { font-size: 1.8rem; }
+        .stat-card .name {
+            color: #d8b4fe;
+            font-size: 0.78rem;
+            margin: 6px 0 4px;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+        .stat-card .count {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            color: #e9d5ff;
+        }
+        .stat-card .bar {
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255,255,255,0.08);
+            margin-top: 10px;
+            overflow: hidden;
+        }
+        .stat-card .bar > span {
+            display: block;
+            height: 100%;
+            border-radius: 3px;
+            background: linear-gradient(90deg, #a855f7, #e9d5ff);
+            transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .dash-section-title {
+            color: #c4b5fd;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+        .selection-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+        .selection-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 14px;
+            background: rgba(25, 12, 45, 0.6);
+            border: 1px solid rgba(168, 85, 247, 0.15);
+            animation: itemIn 0.4s ease forwards;
+            opacity: 0;
+        }
+        @keyframes itemIn {
+            to { opacity: 1; }
+        }
+        .selection-item .si-ico { font-size: 1.3rem; }
+        .selection-item .si-name {
+            color: #e9d5ff;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+        .selection-item .si-time {
+            color: #8b6fc7;
+            font-size: 0.72rem;
+            margin-left: auto;
+            text-align: right;
+            font-weight: 300;
+        }
+        .empty-state {
+            text-align: center;
+            color: #7c6ba0;
+            padding: 30px;
+            font-size: 0.9rem;
+            font-weight: 300;
+        }
+
+        .dash-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .dash-actions button {
+            flex: 1;
+            min-width: 110px;
+            padding: 11px 16px;
+            border-radius: 50px;
+            border: 1px solid rgba(168, 85, 247, 0.35);
+            background: rgba(139, 92, 246, 0.15);
+            color: #e9d5ff;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .dash-actions button:hover {
+            background: rgba(139, 92, 246, 0.35);
+            border-color: rgba(168, 85, 247, 0.7);
+            transform: translateY(-2px);
+        }
+        .dash-actions button.danger {
+            border-color: rgba(248, 113, 113, 0.35);
+            color: #fca5a5;
+            background: rgba(248, 113, 113, 0.1);
+        }
+        .dash-actions button.danger:hover {
+            background: rgba(248, 113, 113, 0.25);
+            border-color: rgba(248, 113, 113, 0.6);
+        }
+
+        /* Live "new selection" toast */
+        .live-toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            z-index: 60;
+            padding: 13px 24px;
+            border-radius: 50px;
+            background: rgba(35, 18, 60, 0.85);
+            border: 1px solid rgba(168, 85, 247, 0.4);
+            backdrop-filter: blur(12px);
+            color: #e9d5ff;
+            font-size: 0.9rem;
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+            pointer-events: none;
+        }
+        .live-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        @media (max-width: 640px) {
+            .cards-wrapper { gap: 25px; }
+            .card { width: 240px; height: 300px; }
+            .title { margin-bottom: 40px; }
+            .dashboard { padding: 22px; }
+            .stat-cards { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ambient orbs -->
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <!-- Butterfly 3D Canvas -->
+    <canvas id="butterflyCanvas"></canvas>
+
+    <!-- Main Content -->
+    <div class="main-container">
+        <h1 class="title"><span>¿Cuál te gusta más?</span></h1>
+        <div class="cards-wrapper">
+            <div class="card" onclick="selectOption('Bono de Druni')">
+                <div class="card-inner">
+                    <div class="card-icon">💄</div>
+                    <div class="card-title">Bono de Druni</div>
+                    <div class="card-glow"></div>
+                </div>
+            </div>
+            <div class="card" onclick="selectOption('Bono de tienda de arte')">
+                <div class="card-inner">
+                    <div class="card-icon">🎨</div>
+                    <div class="card-title">Bono de tienda de arte</div>
+                    <div class="card-glow"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Celebration Overlay -->
+    <div class="celebration-overlay" id="celebrationOverlay">
+        <div class="celebration-content">
+            <span class="celebration-emoji">🎉</span>
+            <h2 class="celebration-text">¡Felicidades!</h2>
+            <p class="celebration-sub" id="celebrationSub"></p>
+            <button class="btn-back" onclick="goBack()">Volver</button>
+        </div>
+    </div>
+
+    <!-- Admin trigger button -->
+    <button class="admin-trigger" id="adminTrigger" title="Panel de administración">📊</button>
+
+    <!-- Live selection toast -->
+    <div class="live-toast" id="liveToast"></div>
+
+    <!-- Admin modal (password + dashboard) -->
+    <div class="admin-modal" id="adminModal">
+        <!-- Password step -->
+        <div class="password-box" id="passwordStep">
+            <h3>Panel Privado</h3>
+            <p>Introduce la clave para ver las elecciones</p>
+            <input type="password" id="adminPinInput" placeholder="• • • •" autocomplete="off">
+            <div class="pwd-error" id="pwdError"></div>
+            <div style="margin-top: 18px;">
+                <button class="btn-back" onclick="checkPin()">Entrar</button>
+                <button class="btn-back" style="margin-left: 10px; opacity: 0.6;" onclick="closeAdmin()">Cancelar</button>
+            </div>
+        </div>
+
+        <!-- Dashboard step -->
+        <div class="dashboard" id="dashboardStep" style="display:none;">
+            <div class="dash-header">
+                <h2>Elecciones Recibidas</h2>
+                <button class="dash-close" onclick="closeAdmin()">✕</button>
+            </div>
+
+            <div class="dash-total">
+                <div class="num" id="totalCount">0</div>
+                <div class="lbl">elecciones en total</div>
+            </div>
+
+            <div class="stat-cards" id="statCards"></div>
+
+            <div class="dash-section-title">Historial</div>
+            <div class="selection-list" id="selectionList"></div>
+
+            <div class="dash-actions">
+                <button onclick="exportData()">⬇ Exportar CSV</button>
+                <button class="danger" onclick="clearData()">🗑 Borrar todo</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== FLOATING PARTICLES ==========
+        function createParticles() {
+            const body = document.body;
+            for (let i = 0; i < 30; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.style.left = Math.random() * 100 + 'vw';
+                p.style.width = (Math.random() * 3 + 1) + 'px';
+                p.style.height = p.style.width;
+                p.style.animationDuration = (Math.random() * 10 + 8) + 's';
+                p.style.animationDelay = (Math.random() * 10) + 's';
+                p.style.background = `hsl(${270 + Math.random() * 30}, 80%, ${60 + Math.random() * 30}%)`;
+                body.appendChild(p);
+            }
+        }
+        createParticles();
+
+        // ========== 3D BUTTERFLIES ON CANVAS ==========
+        const canvas = document.getElementById('butterflyCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        class Butterfly {
+            constructor() {
+                this.reset();
+                this.y = Math.random() * canvas.height;
+            }
+
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = -50;
+                this.z = Math.random() * 0.6 + 0.4;
+                this.speedX = (Math.random() - 0.5) * 1.2;
+                this.speedY = Math.random() * 0.5 + 0.3;
+                this.wingAngle = 0;
+                this.wingSpeed = Math.random() * 0.08 + 0.06;
+                this.baseSize = Math.random() * 14 + 10;
+                this.wobble = Math.random() * Math.PI * 2;
+                this.wobbleSpeed = Math.random() * 0.02 + 0.01;
+                this.hue = 260 + Math.random() * 40;
+                this.lightness = 55 + Math.random() * 25;
+                this.opacity = this.z * 0.5 + 0.1;
+                this.rotation = (Math.random() - 0.5) * 0.3;
+            }
+
+            update() {
+                this.wingAngle += this.wingSpeed;
+                this.wobble += this.wobbleSpeed;
+                this.x += this.speedX + Math.sin(this.wobble) * 0.5;
+                this.y += this.speedY * this.z;
+                this.rotation = Math.sin(this.wobble) * 0.2;
+
+                if (this.y > canvas.height + 60 || this.x < -60 || this.x > canvas.width + 60) {
+                    this.reset();
+                }
+            }
+
+            draw() {
+                const size = this.baseSize * this.z;
+                const wingFlap = Math.sin(this.wingAngle) * 0.9;
+
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation);
+                ctx.scale(this.z, this.z);
+                ctx.globalAlpha = this.opacity;
+
+                // Shadow / glow
+                ctx.shadowBlur = 20 * this.z;
+                ctx.shadowColor = `hsla(${this.hue}, 80%, ${this.lightness}%, 0.4)`;
+
+                const color1 = `hsla(${this.hue}, 75%, ${this.lightness}%, 0.8)`;
+                const color2 = `hsla(${this.hue + 15}, 80%, ${this.lightness + 10}%, 0.6)`;
+                const color3 = `hsla(${this.hue - 10}, 70%, ${this.lightness - 5}%, 0.7)`;
+
+                // Left upper wing
+                ctx.save();
+                ctx.scale(wingFlap, 1);
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.bezierCurveTo(-size * 1.2, -size * 0.8, -size * 1.5, -size * 1.6, -size * 0.3, -size * 1.2);
+                ctx.bezierCurveTo(-size * 0.1, -size * 0.8, 0, -size * 0.3, 0, 0);
+                let grad = ctx.createRadialGradient(- size * 0.5, -size * 0.6, 0, -size * 0.5, -size * 0.6, size);
+                grad.addColorStop(0, color2);
+                grad.addColorStop(1, color1);
+                ctx.fillStyle = grad;
+                ctx.fill();
+
+                // Left lower wing
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.bezierCurveTo(-size * 1.0, size * 0.3, -size * 1.2, size * 1.0, -size * 0.2, size * 0.8);
+                ctx.bezierCurveTo(-size * 0.05, size * 0.5, 0, size * 0.2, 0, 0);
+                ctx.fillStyle = color3;
+                ctx.fill();
+                ctx.restore();
+
+                // Right upper wing
+                ctx.save();
+                ctx.scale(-wingFlap, 1);
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.bezierCurveTo(-size * 1.2, -size * 0.8, -size * 1.5, -size * 1.6, -size * 0.3, -size * 1.2);
+                ctx.bezierCurveTo(-size * 0.1, -size * 0.8, 0, -size * 0.3, 0, 0);
+                grad = ctx.createRadialGradient(-size * 0.5, -size * 0.6, 0, -size * 0.5, -size * 0.6, size);
+                grad.addColorStop(0, color2);
+                grad.addColorStop(1, color1);
+                ctx.fillStyle = grad;
+                ctx.fill();
+
+                // Right lower wing
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.bezierCurveTo(-size * 1.0, size * 0.3, -size * 1.2, size * 1.0, -size * 0.2, size * 0.8);
+                ctx.bezierCurveTo(-size * 0.05, size * 0.5, 0, size * 0.2, 0, 0);
+                ctx.fillStyle = color3;
+                ctx.fill();
+                ctx.restore();
+
+                // Body
+                ctx.beginPath();
+                ctx.ellipse(0, 0, size * 0.06, size * 0.5, 0, 0, Math.PI * 2);
+                ctx.fillStyle = `hsla(${this.hue}, 40%, 30%, 0.9)`;
+                ctx.fill();
+
+                // Antennae
+                ctx.strokeStyle = `hsla(${this.hue}, 50%, 60%, 0.6)`;
+                ctx.lineWidth = 0.8;
+                ctx.beginPath();
+                ctx.moveTo(0, -size * 0.4);
+                ctx.quadraticCurveTo(-size * 0.3, -size * 0.9, -size * 0.25, -size * 1.0);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(0, -size * 0.4);
+                ctx.quadraticCurveTo(size * 0.3, -size * 0.9, size * 0.25, -size * 1.0);
+                ctx.stroke();
+
+                // Antenna tips
+                ctx.beginPath();
+                ctx.arc(-size * 0.25, -size * 1.0, 1.5, 0, Math.PI * 2);
+                ctx.arc(size * 0.25, -size * 1.0, 1.5, 0, Math.PI * 2);
+                ctx.fillStyle = `hsla(${this.hue}, 70%, 70%, 0.7)`;
+                ctx.fill();
+
+                ctx.restore();
+            }
+        }
+
+        const butterflies = [];
+        const numButterflies = 18;
+        for (let i = 0; i < numButterflies; i++) {
+            butterflies.push(new Butterfly());
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            butterflies.forEach(b => {
+                b.update();
+                b.draw();
+            });
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // ========== 3D CARD TILT ==========
+        document.querySelectorAll('.card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                const rotateX = (y - centerY) / centerY * -12;
+                const rotateY = (x - centerX) / centerX * 12;
+                card.style.transform = `translateY(-12px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.03)`;
+            });
+
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = '';
+            });
+        });
+
+        // ========== SELECTION TRACKING ==========
+        // 🔑 CONFIGURACIÓN:
+        // 1) ADMIN_PIN: la clave para entrar al panel privado (cámbiala por la que quieras).
+        const ADMIN_PIN = '1234';
+
+        // 2) NOTIFICACIÓN POR TELEGRAM (¡recomendado! — mensaje instantáneo y privado)
+        //    Sigue estos 3 pasos para recibir un mensaje cuando tu amigue elija:
+        //
+        //    PASO 1 — Crea un bot:
+        //      • Abre Telegram y busca  @BotFather  → pulsa /newbot
+        //      • Dale un nombre y un usuario. Recibirás un TOKEN (largo, con dos puntos).
+        //      • Pega ese TOKEN aquí abajo en TELEGRAM_BOT_TOKEN.
+        //
+        //    PASO 2 — Consigue tu CHAT_ID:
+        //      • Abre el bot que acabas de crear y envíale cualquier mensaje (ej: "hola").
+        //      • Abre en el navegador:  https://api.telegram.org/bot<TU_TOKEN>/getUpdates
+        //        (reemplaza <TU_TOKEN> por tu token completo).
+        //      • En el resultado busca  "chat":{"id":123456789}  → copia ese número.
+        //      • Pégalo aquí abajo en TELEGRAM_CHAT_ID.
+        //
+        //    PASO 3 — ¡Listo! Cuando tu amigue toque una opción, te llegará el mensaje.
+        const TELEGRAM_BOT_TOKEN = '';
+        const TELEGRAM_CHAT_ID = '';
+
+        // 3) WEB3FORMS_KEY (alternativa: recibir un EMAIL).
+        //    Si prefieres email en lugar de Telegram, consigue una clave gratis en
+        //    https://web3forms.com (botón "Create Access Key") y pégala aquí.
+        const WEB3FORMS_KEY = '';
+
+        const OPTION_META = {
+            'Bono de Druni': { ico: '💄', order: 1 },
+            'Bono de tienda de arte': { ico: '🎨', order: 2 }
+        };
+
+        function loadSelections() {
+            try { return JSON.parse(localStorage.getItem('bono_selections') || '[]'); }
+            catch (e) { return []; }
+        }
+        function saveSelections(arr) {
+            localStorage.setItem('bono_selections', JSON.stringify(arr));
+        }
+
+        // Guarda la elección y envía notificación (Telegram o email)
+        function recordSelection(option) {
+            const entry = {
+                option: option,
+                time: new Date().toISOString()
+            };
+            const list = loadSelections();
+            list.push(entry);
+            saveSelections(list);
+
+            sendNotification(entry);
+        }
+
+        // Envía un mensaje con la elección (prioriza Telegram, luego email)
+        function sendNotification(entry) {
+            const d = new Date(entry.time);
+
+            // 1) TELEGRAM (mensaje instantáneo)
+            if (TELEGRAM_BOT_TOKEN.trim() !== '' && TELEGRAM_CHAT_ID.trim() !== '') {
+                const msg =
+                    '🦋 *¡Nueva elección recibida!*\n\n' +
+                    '🎁 Elección: *' + entry.option + '*\n' +
+                    '🕐 Hora: ' + d.toLocaleString('es-ES');
+                fetch('https://api.telegram.org/bot' + TELEGRAM_BOT_TOKEN + '/sendMessage', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        chat_id: TELEGRAM_CHAT_ID,
+                        text: msg,
+                        parse_mode: 'Markdown'
+                    })
+                }).catch(() => {});
+                return;
+            }
+
+            // 2) EMAIL (alternativa vía Web3Forms)
+            if (WEB3FORMS_KEY.trim() !== '') {
+                fetch('https://api.web3forms.com/submit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({
+                        access_key: WEB3FORMS_KEY,
+                        subject: '🦋 Nueva elección recibida — ' + entry.option,
+                        from_name: 'Página de Bonos',
+                        option: entry.option,
+                        timestamp: d.toLocaleString('es-ES'),
+                        message: 'Alguien eligió: ' + entry.option + ' (' + d.toLocaleString('es-ES') + ')'
+                    })
+                }).catch(() => {});
+            }
+        }
+
+        // ========== CELEBRATION ==========
+        function selectOption(option) {
+            recordSelection(option);                       // registra + email
+            const overlay = document.getElementById('celebrationOverlay');
+            const sub = document.getElementById('celebrationSub');
+            sub.textContent = `Has elegido: ${option}`;
+            overlay.classList.add('active');
+            launchConfetti();
+        }
+
+        function goBack() {
+            const overlay = document.getElementById('celebrationOverlay');
+            overlay.classList.remove('active');
+        }
+
+        function launchConfetti() {
+            const colors = ['#a855f7', '#c084fc', '#e9d5ff', '#7c3aed', '#f0abfc', '#d8b4fe', '#fbbf24', '#f472b6'];
+            for (let i = 0; i < 60; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti-piece';
+                    const size = Math.random() * 10 + 5;
+                    confetti.style.width = size + 'px';
+                    confetti.style.height = size + 'px';
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.top = '-10px';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+                    confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                    confetti.style.animationDelay = '0s';
+                    document.body.appendChild(confetti);
+                    setTimeout(() => confetti.remove(), 4500);
+                }, i * 30);
+            }
+        }
+
+        // ========== ADMIN PANEL ==========
+        const adminTrigger = document.getElementById('adminTrigger');
+        const adminModal = document.getElementById('adminModal');
+        const passwordStep = document.getElementById('passwordStep');
+        const dashboardStep = document.getElementById('dashboardStep');
+        const pinInput = document.getElementById('adminPinInput');
+
+        adminTrigger.addEventListener('click', openPassword);
+        pinInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') checkPin();
+        });
+
+        function openPassword() {
+            passwordStep.style.display = 'block';
+            dashboardStep.style.display = 'none';
+            adminModal.classList.add('active');
+            document.getElementById('pwdError').textContent = '';
+            pinInput.value = '';
+            setTimeout(() => pinInput.focus(), 100);
+        }
+
+        function checkPin() {
+            if (pinInput.value === ADMIN_PIN) {
+                passwordStep.style.display = 'none';
+                dashboardStep.style.display = 'block';
+                renderDashboard();
+            } else {
+                const err = document.getElementById('pwdError');
+                err.textContent = 'Clave incorrecta. Inténtalo de nuevo.';
+                pinInput.value = '';
+                pinInput.style.borderColor = 'rgba(248,113,113,0.6)';
+                setTimeout(() => pinInput.style.borderColor = '', 600);
+            }
+        }
+
+        function closeAdmin() {
+            adminModal.classList.remove('active');
+        }
+
+        function renderDashboard() {
+            const list = loadSelections();
+            const total = list.length;
+
+            // Total
+            document.getElementById('totalCount').textContent = total;
+
+            // Stat cards per option
+            const counts = {};
+            Object.keys(OPTION_META).forEach(k => counts[k] = 0);
+            list.forEach(e => { if (counts[e.option] !== undefined) counts[e.option]++; });
+
+            const statCards = document.getElementById('statCards');
+            statCards.innerHTML = '';
+            const maxCount = Math.max(1, ...Object.values(counts));
+            Object.keys(OPTION_META)
+                .sort((a, b) => OPTION_META[a].order - OPTION_META[b].order)
+                .forEach(k => {
+                    const c = counts[k];
+                    const pct = Math.round((c / maxCount) * 100);
+                    const card = document.createElement('div');
+                    card.className = 'stat-card';
+                    card.innerHTML = `
+                        <div class="ico">${OPTION_META[k].ico}</div>
+                        <div class="name">${k}</div>
+                        <div class="count">${c}</div>
+                        <div class="bar"><span style="width:${pct}%"></span></div>`;
+                    statCards.appendChild(card);
+                });
+
+            // History list (most recent first)
+            const selectionList = document.getElementById('selectionList');
+            selectionList.innerHTML = '';
+            if (total === 0) {
+                selectionList.innerHTML = '<div class="empty-state">Aún no hay elecciones. Cuando alguien elija una opción, aparecerá aquí. 🦋</div>';
+                return;
+            }
+            [...list].reverse().forEach((e, i) => {
+                const d = new Date(e.time);
+                const meta = OPTION_META[e.option] || { ico: '🎁' };
+                const item = document.createElement('div');
+                item.className = 'selection-item';
+                item.style.animationDelay = (i * 0.05) + 's';
+                item.innerHTML = `
+                    <div class="si-ico">${meta.ico}</div>
+                    <div class="si-name">${e.option}</div>
+                    <div class="si-time">${d.toLocaleDateString('es-ES')}<br>${d.toLocaleTimeString('es-ES')}</div>`;
+                selectionList.appendChild(item);
+            });
+        }
+
+        function exportData() {
+            const list = loadSelections();
+            if (list.length === 0) { alert('No hay datos para exportar.'); return; }
+            const rows = [['Opción', 'Fecha y hora']];
+            list.forEach(e => {
+                const d = new Date(e.time);
+                rows.push([e.option, d.toLocaleString('es-ES')]);
+            });
+            const csv = rows.map(r => r.map(c => `"${c}"`).join(',')).join('\n');
+            const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'elecciones.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function clearData() {
+            if (confirm('¿Seguro que quieres borrar todas las elecciones guardadas?')) {
+                saveSelections([]);
+                renderDashboard();
+            }
+        }
+
+        // Revisa periódicamente si hay elecciones nuevas (mantiene el panel al día)
+        let lastSeenCount = loadSelections().length;
+        setInterval(() => {
+            const n = loadSelections().length;
+            if (n > lastSeenCount) {
+                const latest = loadSelections()[n - 1];
+                showLiveToast(latest.option);
+                if (adminModal.classList.contains('active') && dashboardStep.style.display !== 'none') {
+                    renderDashboard();
+                }
+            }
+            lastSeenCount = n;
+        }, 1500);
+
+        function showLiveToast(option) {
+            const meta = OPTION_META[option] || { ico: '🎁' };
+            const toast = document.getElementById('liveToast');
+            toast.textContent = `${meta.ico} Nueva elección: ${option}`;
+            toast.classList.add('show');
+            clearTimeout(toast._t);
+            toast._t = setTimeout(() => toast.classList.remove('show'), 3500);
+        }
+
+        // Cerrar el panel con la tecla Escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && adminModal.classList.contains('active')) closeAdmin();
+        });
+    </script>
+</body>
+</html>
