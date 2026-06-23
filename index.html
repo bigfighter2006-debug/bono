@@ -1,1216 +1,425 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Elige tu Bono</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;600;700&display=swap');
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>¿Cuál prefieres?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep:#0b0612;
+    --bg-mid:#1a0f2e;
+    --purple-1:#5b2a86;
+    --purple-2:#8b5cf6;
+    --lilac:#c9a6f0;
+    --accent:#e7c6ff;
+    --text:#f4eefc;
+    --text-soft:rgba(244,238,252,0.68);
+    --glass:rgba(255,255,255,0.05);
+    --glass-border:rgba(231,198,255,0.22);
+  }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+  *{box-sizing:border-box;}
 
-        body {
-            min-height: 100vh;
-            background: radial-gradient(ellipse at 20% 50%, #1a0a2e 0%, #0d0015 40%, #05000a 100%);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-family: 'Poppins', sans-serif;
-            overflow: hidden;
-            position: relative;
-        }
+  html,body{
+    margin:0;
+    padding:0;
+    height:100%;
+    background:var(--bg-deep);
+    color:var(--text);
+    font-family:'Outfit',sans-serif;
+    overflow:hidden;
+  }
 
-        /* Ambient glow orbs */
-        .orb {
-            position: fixed;
-            border-radius: 50%;
-            filter: blur(80px);
-            opacity: 0.3;
-            animation: orbFloat 8s ease-in-out infinite;
-            pointer-events: none;
-            z-index: 0;
-        }
-        .orb-1 {
-            width: 400px; height: 400px;
-            background: #7c3aed;
-            top: -100px; left: -100px;
-            animation-delay: 0s;
-        }
-        .orb-2 {
-            width: 350px; height: 350px;
-            background: #a855f7;
-            bottom: -80px; right: -80px;
-            animation-delay: -3s;
-        }
-        .orb-3 {
-            width: 250px; height: 250px;
-            background: #c084fc;
-            top: 50%; left: 60%;
-            animation-delay: -5s;
-        }
+  body{
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height:100vh;
+  }
 
-        @keyframes orbFloat {
-            0%, 100% { transform: translate(0, 0) scale(1); }
-            33% { transform: translate(30px, -20px) scale(1.05); }
-            66% { transform: translate(-20px, 15px) scale(0.95); }
-        }
+  /* ---------- Ambient background ---------- */
+  .bg{
+    position:fixed;
+    inset:0;
+    z-index:0;
+    background:
+      radial-gradient(circle at 20% 25%, rgba(91,42,134,0.55), transparent 60%),
+      radial-gradient(circle at 80% 75%, rgba(139,92,246,0.4), transparent 55%),
+      linear-gradient(160deg, var(--bg-deep) 0%, var(--bg-mid) 100%);
+  }
 
-        /* Butterfly canvas */
-        #butterflyCanvas {
-            position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            z-index: 1;
-            pointer-events: none;
-        }
+  .orb{
+    position:absolute;
+    border-radius:50%;
+    filter:blur(50px);
+    mix-blend-mode:screen;
+    opacity:0.55;
+    will-change:transform;
+  }
+  .orb-1{
+    width:260px;height:260px;
+    background:radial-gradient(circle, var(--purple-2), transparent 70%);
+    top:8%; left:10%;
+    animation:float1 16s ease-in-out infinite;
+  }
+  .orb-2{
+    width:340px;height:340px;
+    background:radial-gradient(circle, var(--lilac), transparent 70%);
+    bottom:5%; right:8%;
+    animation:float2 20s ease-in-out infinite;
+  }
+  .orb-3{
+    width:180px;height:180px;
+    background:radial-gradient(circle, var(--accent), transparent 70%);
+    top:55%; left:48%;
+    animation:float3 14s ease-in-out infinite;
+  }
 
-        /* Particles */
-        .particle {
-            position: fixed;
-            width: 3px;
-            height: 3px;
-            background: #c084fc;
-            border-radius: 50%;
-            pointer-events: none;
-            z-index: 1;
-            animation: particleFloat linear infinite;
-            opacity: 0;
-        }
+  @keyframes float1{
+    0%,100%{transform:translate(0,0) scale(1);}
+    50%{transform:translate(40px,30px) scale(1.15);}
+  }
+  @keyframes float2{
+    0%,100%{transform:translate(0,0) scale(1);}
+    50%{transform:translate(-50px,-25px) scale(1.1);}
+  }
+  @keyframes float3{
+    0%,100%{transform:translate(0,0) scale(1);}
+    50%{transform:translate(-25px,35px) scale(1.2);}
+  }
 
-        @keyframes particleFloat {
-            0% { opacity: 0; transform: translateY(100vh) scale(0); }
-            10% { opacity: 1; }
-            90% { opacity: 1; }
-            100% { opacity: 0; transform: translateY(-10vh) scale(1); }
-        }
+  /* ---------- Layout ---------- */
+  .stage{
+    position:relative;
+    z-index:2;
+    width:100%;
+    max-width:880px;
+    padding:32px 24px;
+    text-align:center;
+  }
 
-        /* Main container */
-        .main-container {
-            position: relative;
-            z-index: 10;
-            text-align: center;
-            padding: 20px;
-        }
+  .eyebrow{
+    display:inline-block;
+    font-size:0.72rem;
+    letter-spacing:0.22em;
+    text-transform:uppercase;
+    color:var(--lilac);
+    opacity:0.85;
+    margin-bottom:18px;
+  }
 
-        .title {
-            font-family: 'Playfair Display', serif;
-            font-size: clamp(1.8rem, 5vw, 3.2rem);
-            color: #e9d5ff;
-            margin-bottom: 60px;
-            text-shadow: 0 0 40px rgba(168, 85, 247, 0.5), 0 0 80px rgba(168, 85, 247, 0.2);
-            animation: titleReveal 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-            opacity: 0;
-            transform: translateY(30px);
-            line-height: 1.4;
-        }
+  h1{
+    font-family:'Fraunces',serif;
+    font-weight:500;
+    font-size:clamp(2rem, 5vw, 3.2rem);
+    line-height:1.15;
+    margin:0 0 12px;
+  }
+  h1 em{
+    font-style:italic;
+    font-weight:600;
+    color:var(--accent);
+  }
 
-        .title span {
-            display: inline-block;
-            background: linear-gradient(135deg, #c084fc, #e9d5ff, #a855f7);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
+  .subtitle{
+    color:var(--text-soft);
+    font-size:1rem;
+    margin:0 0 56px;
+    font-weight:300;
+  }
 
-        @keyframes titleReveal {
-            to { opacity: 1; transform: translateY(0); }
-        }
+  .cards{
+    display:flex;
+    gap:28px;
+    justify-content:center;
+    flex-wrap:wrap;
+    perspective:1000px;
+  }
 
-        .cards-wrapper {
-            display: flex;
-            gap: 40px;
-            justify-content: center;
-            flex-wrap: wrap;
-            perspective: 1200px;
-        }
+  .card{
+    position:relative;
+    width:260px;
+    min-height:300px;
+    border-radius:24px;
+    background:var(--glass);
+    border:1px solid var(--glass-border);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    padding:36px 22px 28px;
+    cursor:pointer;
+    color:inherit;
+    font-family:inherit;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    transition:transform .15s ease, box-shadow .3s ease, border-color .3s ease;
+    transform-style:preserve-3d;
+    box-shadow:0 20px 50px -20px rgba(91,42,134,0.5);
+  }
 
-        .card {
-            width: 280px;
-            height: 360px;
-            border-radius: 24px;
-            cursor: pointer;
-            position: relative;
-            transform-style: preserve-3d;
-            transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
-            animation: cardEntry 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-            opacity: 0;
-        }
+  .card:hover, .card:focus-visible{
+    border-color:rgba(231,198,255,0.55);
+    box-shadow:0 30px 60px -15px rgba(139,92,246,0.55);
+  }
 
-        .card:nth-child(1) { animation-delay: 0.3s; }
-        .card:nth-child(2) { animation-delay: 0.5s; }
+  .card:focus-visible{
+    outline:2px solid var(--accent);
+    outline-offset:3px;
+  }
 
-        @keyframes cardEntry {
-            from { opacity: 0; transform: translateY(60px) rotateX(15deg); }
-            to { opacity: 1; transform: translateY(0) rotateX(0); }
-        }
+  .card-icon{
+    width:84px;
+    height:84px;
+    margin-bottom:24px;
+    filter:drop-shadow(0 8px 18px rgba(139,92,246,0.55));
+    animation:hover-bob 4.5s ease-in-out infinite;
+  }
+  .card:nth-child(2) .card-icon{ animation-delay:.4s; }
 
-        .card:hover {
-            transform: translateY(-12px) rotateY(5deg) rotateX(3deg) scale(1.03);
-        }
+  @keyframes hover-bob{
+    0%,100%{transform:translateY(0px) rotate(0deg);}
+    50%{transform:translateY(-8px) rotate(-2deg);}
+  }
 
-        .card-inner {
-            width: 100%;
-            height: 100%;
-            border-radius: 24px;
-            background: linear-gradient(145deg, rgba(139, 92, 246, 0.15), rgba(88, 28, 135, 0.08));
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(168, 85, 247, 0.25);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 30px;
-            position: relative;
-            overflow: hidden;
-            box-shadow:
-                0 8px 32px rgba(88, 28, 135, 0.3),
-                0 0 60px rgba(168, 85, 247, 0.1),
-                inset 0 1px 0 rgba(255, 255, 255, 0.1);
-            transition: all 0.4s ease;
-        }
+  .card-name{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:1.18rem;
+    line-height:1.3;
+    margin:0;
+  }
 
-        .card:hover .card-inner {
-            border-color: rgba(168, 85, 247, 0.5);
-            box-shadow:
-                0 16px 48px rgba(88, 28, 135, 0.4),
-                0 0 80px rgba(168, 85, 247, 0.2),
-                inset 0 1px 0 rgba(255, 255, 255, 0.15);
-        }
+  .card-line{
+    width:40px;
+    height:2px;
+    border-radius:2px;
+    background:linear-gradient(90deg, var(--purple-2), var(--accent));
+    margin-top:18px;
+    opacity:.8;
+  }
 
-        .card-inner::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: conic-gradient(from 0deg, transparent, rgba(168, 85, 247, 0.1), transparent 30%);
-            animation: cardShine 6s linear infinite;
-        }
+  .card.chosen{
+    border-color:var(--accent);
+    box-shadow:0 0 0 1px var(--accent), 0 30px 70px -10px rgba(231,198,255,0.6);
+  }
 
-        @keyframes cardShine {
-            to { transform: rotate(360deg); }
-        }
+  .card[disabled]{
+    pointer-events:none;
+  }
+  .cards.locked .card:not(.chosen){
+    opacity:0.35;
+    transform:scale(0.96);
+  }
 
-        .card-icon {
-            font-size: 4.5rem;
-            margin-bottom: 20px;
-            filter: drop-shadow(0 0 20px rgba(168, 85, 247, 0.5));
-            animation: iconPulse 3s ease-in-out infinite;
-            position: relative;
-            z-index: 2;
-        }
+  /* ---------- Thank you overlay ---------- */
+  .thanks{
+    position:fixed;
+    inset:0;
+    z-index:5;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    background:radial-gradient(circle at 50% 40%, rgba(91,42,134,0.85), var(--bg-deep) 75%);
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .5s ease;
+  }
+  .thanks.show{
+    opacity:1;
+    pointer-events:all;
+  }
 
-        @keyframes iconPulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.08); }
-        }
+  .thanks-icon{
+    font-size:3.2rem;
+    margin-bottom:18px;
+    animation:pop .6s ease;
+  }
+  @keyframes pop{
+    0%{transform:scale(0.3) rotate(-12deg); opacity:0;}
+    60%{transform:scale(1.15) rotate(4deg); opacity:1;}
+    100%{transform:scale(1) rotate(0deg);}
+  }
 
-        .card-title {
-            font-family: 'Playfair Display', serif;
-            font-size: 1.3rem;
-            color: #e9d5ff;
-            font-weight: 700;
-            letter-spacing: 0.5px;
-            position: relative;
-            z-index: 2;
-            text-shadow: 0 0 20px rgba(168, 85, 247, 0.4);
-        }
+  .thanks h2{
+    font-family:'Fraunces',serif;
+    font-weight:500;
+    font-style:italic;
+    font-size:clamp(1.6rem,4vw,2.4rem);
+    margin:0 0 10px;
+  }
+  .thanks p{
+    color:var(--text-soft);
+    font-size:0.95rem;
+    margin:0;
+  }
 
-        .card-glow {
-            position: absolute;
-            bottom: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 80%;
-            height: 3px;
-            background: linear-gradient(90deg, transparent, #a855f7, transparent);
-            border-radius: 2px;
-            opacity: 0;
-            transition: opacity 0.4s ease;
-        }
+  .confetti{
+    position:absolute;
+    top:-10px;
+    border-radius:2px;
+    opacity:0.9;
+    animation:fall linear forwards;
+  }
+  @keyframes fall{
+    to{ transform:translateY(110vh) rotate(540deg); opacity:0.2; }
+  }
 
-        .card:hover .card-glow {
-            opacity: 1;
-        }
+  @media (prefers-reduced-motion: reduce){
+    .orb, .card-icon, .thanks-icon, .confetti{ animation:none !important; }
+  }
 
-        /* Celebration overlay */
-        .celebration-overlay {
-            position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            z-index: 100;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            background: rgba(5, 0, 10, 0.85);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-        }
-
-        .celebration-overlay.active {
-            display: flex;
-            animation: overlayIn 0.5s ease forwards;
-        }
-
-        @keyframes overlayIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-
-        .celebration-content {
-            text-align: center;
-            animation: celebrationPop 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-            transform: scale(0.5);
-            opacity: 0;
-        }
-
-        @keyframes celebrationPop {
-            to { transform: scale(1); opacity: 1; }
-        }
-
-        .celebration-emoji {
-            font-size: 5rem;
-            display: block;
-            margin-bottom: 20px;
-            animation: emojiFloat 2s ease-in-out infinite;
-        }
-
-        @keyframes emojiFloat {
-            0%, 100% { transform: translateY(0) rotate(0deg); }
-            25% { transform: translateY(-10px) rotate(3deg); }
-            75% { transform: translateY(-5px) rotate(-3deg); }
-        }
-
-        .celebration-text {
-            font-family: 'Playfair Display', serif;
-            font-size: clamp(2rem, 6vw, 3.5rem);
-            background: linear-gradient(135deg, #c084fc, #f0abfc, #e9d5ff);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            margin-bottom: 15px;
-            text-shadow: none;
-        }
-
-        .celebration-sub {
-            color: #c4b5fd;
-            font-size: 1.1rem;
-            font-weight: 300;
-            margin-bottom: 40px;
-        }
-
-        .btn-back {
-            padding: 14px 40px;
-            border: 1px solid rgba(168, 85, 247, 0.4);
-            background: linear-gradient(145deg, rgba(139, 92, 246, 0.2), rgba(88, 28, 135, 0.1));
-            color: #e9d5ff;
-            font-family: 'Poppins', sans-serif;
-            font-size: 1rem;
-            border-radius: 50px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            backdrop-filter: blur(10px);
-        }
-
-        .btn-back:hover {
-            background: linear-gradient(145deg, rgba(139, 92, 246, 0.4), rgba(88, 28, 135, 0.2));
-            border-color: rgba(168, 85, 247, 0.7);
-            box-shadow: 0 0 30px rgba(168, 85, 247, 0.3);
-            transform: translateY(-2px);
-        }
-
-        /* Confetti */
-        .confetti-piece {
-            position: fixed;
-            z-index: 101;
-            pointer-events: none;
-            animation: confettiFall linear forwards;
-        }
-
-        @keyframes confettiFall {
-            0% { opacity: 1; transform: translateY(-10vh) rotate(0deg); }
-            100% { opacity: 0; transform: translateY(110vh) rotate(720deg); }
-        }
-
-        /* Stars sparkle */
-        .sparkle {
-            position: fixed;
-            pointer-events: none;
-            z-index: 102;
-            animation: sparkleAnim 0.8s ease-out forwards;
-        }
-
-        @keyframes sparkleAnim {
-            0% { transform: scale(0) rotate(0deg); opacity: 1; }
-            100% { transform: scale(1.5) rotate(180deg); opacity: 0; }
-        }
-
-        /* ===== ADMIN TRIGGER BUTTON ===== */
-        .admin-trigger {
-            position: fixed;
-            top: 22px;
-            right: 22px;
-            width: 46px;
-            height: 46px;
-            border-radius: 50%;
-            border: 1px solid rgba(168, 85, 247, 0.3);
-            background: rgba(30, 15, 50, 0.45);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            color: #c4b5fd;
-            font-size: 1.2rem;
-            cursor: pointer;
-            z-index: 50;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.3s ease;
-            opacity: 0.5;
-        }
-        .admin-trigger:hover {
-            opacity: 1;
-            border-color: rgba(168, 85, 247, 0.7);
-            box-shadow: 0 0 25px rgba(168, 85, 247, 0.4);
-            transform: scale(1.08);
-        }
-
-        /* ===== ADMIN MODAL (password + dashboard) ===== */
-        .admin-modal {
-            position: fixed;
-            inset: 0;
-            z-index: 200;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            background: rgba(5, 0, 10, 0.88);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            padding: 20px;
-        }
-        .admin-modal.active {
-            display: flex;
-            animation: overlayIn 0.4s ease forwards;
-        }
-
-        /* Password box */
-        .password-box {
-            text-align: center;
-            animation: celebrationPop 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-            transform: scale(0.85);
-            opacity: 0;
-        }
-        .password-box h3 {
-            font-family: 'Playfair Display', serif;
-            color: #e9d5ff;
-            font-size: 1.6rem;
-            margin-bottom: 8px;
-        }
-        .password-box p {
-            color: #a78bfa;
-            font-size: 0.85rem;
-            margin-bottom: 22px;
-            font-weight: 300;
-        }
-        .password-box input {
-            width: 220px;
-            text-align: center;
-            padding: 13px 18px;
-            border-radius: 50px;
-            border: 1px solid rgba(168, 85, 247, 0.4);
-            background: rgba(20, 8, 38, 0.7);
-            color: #e9d5ff;
-            font-family: 'Poppins', sans-serif;
-            font-size: 1rem;
-            letter-spacing: 4px;
-            outline: none;
-            transition: all 0.3s ease;
-        }
-        .password-box input:focus {
-            border-color: rgba(168, 85, 247, 0.8);
-            box-shadow: 0 0 25px rgba(168, 85, 247, 0.3);
-        }
-        .pwd-error {
-            color: #f87171;
-            font-size: 0.8rem;
-            margin-top: 12px;
-            min-height: 18px;
-        }
-
-        /* Dashboard */
-        .dashboard {
-            width: 100%;
-            max-width: 560px;
-            max-height: 86vh;
-            overflow-y: auto;
-            border-radius: 26px;
-            background: linear-gradient(145deg, rgba(35, 18, 60, 0.9), rgba(18, 8, 35, 0.92));
-            border: 1px solid rgba(168, 85, 247, 0.3);
-            box-shadow: 0 24px 70px rgba(0,0,0,0.6), 0 0 60px rgba(168, 85, 247, 0.15);
-            padding: 30px;
-            animation: celebrationPop 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-            transform: scale(0.9);
-            opacity: 0;
-        }
-        .dashboard::-webkit-scrollbar { width: 8px; }
-        .dashboard::-webkit-scrollbar-track { background: transparent; }
-        .dashboard::-webkit-scrollbar-thumb { background: rgba(168,85,247,0.4); border-radius: 4px; }
-
-        .dash-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 24px;
-        }
-        .dash-header h2 {
-            font-family: 'Playfair Display', serif;
-            font-size: 1.6rem;
-            background: linear-gradient(135deg, #c084fc, #e9d5ff);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-        .dash-close {
-            width: 34px; height: 34px;
-            border-radius: 50%;
-            border: 1px solid rgba(168, 85, 247, 0.3);
-            background: transparent;
-            color: #c4b5fd;
-            font-size: 1.1rem;
-            cursor: pointer;
-            transition: all 0.25s ease;
-        }
-        .dash-close:hover { background: rgba(168,85,247,0.2); }
-
-        .dash-total {
-            text-align: center;
-            margin-bottom: 26px;
-            padding: 18px;
-            border-radius: 18px;
-            background: rgba(124, 58, 237, 0.12);
-            border: 1px solid rgba(168, 85, 247, 0.2);
-        }
-        .dash-total .num {
-            font-family: 'Playfair Display', serif;
-            font-size: 2.8rem;
-            color: #e9d5ff;
-            line-height: 1;
-        }
-        .dash-total .lbl {
-            color: #a78bfa;
-            font-size: 0.85rem;
-            margin-top: 4px;
-            font-weight: 300;
-        }
-
-        .stat-cards {
-            display: flex;
-            gap: 14px;
-            margin-bottom: 26px;
-        }
-        .stat-card {
-            flex: 1;
-            border-radius: 18px;
-            padding: 18px 14px;
-            text-align: center;
-            border: 1px solid rgba(168, 85, 247, 0.25);
-            background: rgba(30, 15, 50, 0.5);
-            transition: all 0.3s ease;
-        }
-        .stat-card .ico { font-size: 1.8rem; }
-        .stat-card .name {
-            color: #d8b4fe;
-            font-size: 0.78rem;
-            margin: 6px 0 4px;
-            font-weight: 600;
-            line-height: 1.2;
-        }
-        .stat-card .count {
-            font-family: 'Playfair Display', serif;
-            font-size: 1.8rem;
-            color: #e9d5ff;
-        }
-        .stat-card .bar {
-            height: 6px;
-            border-radius: 3px;
-            background: rgba(255,255,255,0.08);
-            margin-top: 10px;
-            overflow: hidden;
-        }
-        .stat-card .bar > span {
-            display: block;
-            height: 100%;
-            border-radius: 3px;
-            background: linear-gradient(90deg, #a855f7, #e9d5ff);
-            transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        .dash-section-title {
-            color: #c4b5fd;
-            font-size: 0.85rem;
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
-            margin-bottom: 12px;
-            font-weight: 600;
-        }
-        .selection-list {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            margin-bottom: 24px;
-        }
-        .selection-item {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 12px 16px;
-            border-radius: 14px;
-            background: rgba(25, 12, 45, 0.6);
-            border: 1px solid rgba(168, 85, 247, 0.15);
-            animation: itemIn 0.4s ease forwards;
-            opacity: 0;
-        }
-        @keyframes itemIn {
-            to { opacity: 1; }
-        }
-        .selection-item .si-ico { font-size: 1.3rem; }
-        .selection-item .si-name {
-            color: #e9d5ff;
-            font-weight: 500;
-            font-size: 0.95rem;
-        }
-        .selection-item .si-time {
-            color: #8b6fc7;
-            font-size: 0.72rem;
-            margin-left: auto;
-            text-align: right;
-            font-weight: 300;
-        }
-        .empty-state {
-            text-align: center;
-            color: #7c6ba0;
-            padding: 30px;
-            font-size: 0.9rem;
-            font-weight: 300;
-        }
-
-        .dash-actions {
-            display: flex;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-        .dash-actions button {
-            flex: 1;
-            min-width: 110px;
-            padding: 11px 16px;
-            border-radius: 50px;
-            border: 1px solid rgba(168, 85, 247, 0.35);
-            background: rgba(139, 92, 246, 0.15);
-            color: #e9d5ff;
-            font-family: 'Poppins', sans-serif;
-            font-size: 0.85rem;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-        .dash-actions button:hover {
-            background: rgba(139, 92, 246, 0.35);
-            border-color: rgba(168, 85, 247, 0.7);
-            transform: translateY(-2px);
-        }
-        .dash-actions button.danger {
-            border-color: rgba(248, 113, 113, 0.35);
-            color: #fca5a5;
-            background: rgba(248, 113, 113, 0.1);
-        }
-        .dash-actions button.danger:hover {
-            background: rgba(248, 113, 113, 0.25);
-            border-color: rgba(248, 113, 113, 0.6);
-        }
-
-        /* Live "new selection" toast */
-        .live-toast {
-            position: fixed;
-            bottom: 24px;
-            left: 50%;
-            transform: translateX(-50%) translateY(20px);
-            z-index: 60;
-            padding: 13px 24px;
-            border-radius: 50px;
-            background: rgba(35, 18, 60, 0.85);
-            border: 1px solid rgba(168, 85, 247, 0.4);
-            backdrop-filter: blur(12px);
-            color: #e9d5ff;
-            font-size: 0.9rem;
-            opacity: 0;
-            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-            box-shadow: 0 8px 30px rgba(0,0,0,0.4);
-            pointer-events: none;
-        }
-        .live-toast.show {
-            opacity: 1;
-            transform: translateX(-50%) translateY(0);
-        }
-
-        @media (max-width: 640px) {
-            .cards-wrapper { gap: 25px; }
-            .card { width: 240px; height: 300px; }
-            .title { margin-bottom: 40px; }
-            .dashboard { padding: 22px; }
-            .stat-cards { flex-direction: column; }
-        }
-    </style>
+  @media (max-width:560px){
+    .cards{ gap:18px; }
+    .card{ width:100%; max-width:300px; }
+  }
+</style>
 </head>
 <body>
 
-    <!-- Ambient orbs -->
+  <div class="bg">
     <div class="orb orb-1"></div>
     <div class="orb orb-2"></div>
     <div class="orb orb-3"></div>
+  </div>
 
-    <!-- Butterfly 3D Canvas -->
-    <canvas id="butterflyCanvas"></canvas>
+  <main class="stage">
+    <span class="eyebrow">Solo una pregunta</span>
+    <h1>¿Cuál te gusta <em>más</em>?</h1>
+    <p class="subtitle">Elige la opción que más te llame la atención.</p>
 
-    <!-- Main Content -->
-    <div class="main-container">
-        <h1 class="title"><span>¿Cuál te gusta más?</span></h1>
-        <div class="cards-wrapper">
-            <div class="card" onclick="selectOption('Bono de Druni')">
-                <div class="card-inner">
-                    <div class="card-icon">💄</div>
-                    <div class="card-title">Bono de Druni</div>
-                    <div class="card-glow"></div>
-                </div>
-            </div>
-            <div class="card" onclick="selectOption('Bono de tienda de arte')">
-                <div class="card-inner">
-                    <div class="card-icon">🎨</div>
-                    <div class="card-title">Bono de tienda de arte</div>
-                    <div class="card-glow"></div>
-                </div>
-            </div>
-        </div>
+    <div class="cards" id="cards">
+      <button class="card" data-value="Bono de Druni" id="card-druni">
+        <svg class="card-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="gradA" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#e7c6ff"/>
+              <stop offset="1" stop-color="#8b5cf6"/>
+            </linearGradient>
+          </defs>
+          <rect x="22" y="6" width="20" height="8" rx="2" fill="url(#gradA)"/>
+          <rect x="26" y="2" width="12" height="6" rx="2" fill="#c9a6f0"/>
+          <path d="M18 16h28c2 0 3 1.5 3 3.5V54c0 3.3-2.7 6-6 6H21c-3.3 0-6-2.7-6-6V19.5c0-2 1-3.5 3-3.5z" fill="url(#gradA)" opacity="0.92"/>
+          <rect x="20" y="26" width="24" height="3" rx="1.5" fill="#fff" opacity="0.55"/>
+          <rect x="20" y="33" width="16" height="3" rx="1.5" fill="#fff" opacity="0.4"/>
+        </svg>
+        <p class="card-name">Bono de Druni</p>
+        <span class="card-line"></span>
+      </button>
+
+      <button class="card" data-value="Bono de tienda de arte" id="card-arte">
+        <svg class="card-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="gradB" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#c9a6f0"/>
+              <stop offset="1" stop-color="#5b2a86"/>
+            </linearGradient>
+          </defs>
+          <path d="M32 6C17 6 6 16.8 6 29.5 6 41 15 50 27 50c2.4 0 3.6-1.4 3.6-3.2 0-1.7-1.3-2.6-1.3-4.4 0-2.4 1.9-4 4.6-4H39c10 0 19-7.4 19-17.4C58 12.6 46.5 6 32 6z" fill="url(#gradB)" opacity="0.92"/>
+          <circle cx="20" cy="24" r="3.4" fill="#e7c6ff"/>
+          <circle cx="32" cy="17" r="3.4" fill="#fff"/>
+          <circle cx="44" cy="22" r="3.4" fill="#8b5cf6"/>
+          <circle cx="22" cy="36" r="3" fill="#fff" opacity="0.85"/>
+        </svg>
+        <p class="card-name">Bono de tienda<br>de arte</p>
+        <span class="card-line"></span>
+      </button>
     </div>
+  </main>
 
-    <!-- Celebration Overlay -->
-    <div class="celebration-overlay" id="celebrationOverlay">
-        <div class="celebration-content">
-            <span class="celebration-emoji">🎉</span>
-            <h2 class="celebration-text">¡Felicidades!</h2>
-            <p class="celebration-sub" id="celebrationSub"></p>
-            <button class="btn-back" onclick="goBack()">Volver</button>
-        </div>
-    </div>
+  <div class="thanks" id="thanks">
+    <div class="thanks-icon">✨</div>
+    <h2>¡Gracias por responder!</h2>
+    <p>Tu respuesta ha sido guardada.</p>
+  </div>
 
-    <!-- Admin trigger button -->
-    <button class="admin-trigger" id="adminTrigger" title="Panel de administración">📊</button>
+<script>
+  // ---------- Formspree endpoint ----------
+  // 1) Crea una cuenta gratis en https://formspree.io
+  // 2) Crea un formulario nuevo y copia su "Form Endpoint" (algo como https://formspree.io/f/abcd1234)
+  // 3) Pega ese enlace aquí abajo, reemplazando YOUR_FORM_ID
+  const FORMSPREE_ENDPOINT = "https://formspree.io/f/mdarkaop";
 
-    <!-- Live selection toast -->
-    <div class="live-toast" id="liveToast"></div>
+  const cardsWrap = document.getElementById('cards');
+  const cards = Array.from(document.querySelectorAll('.card'));
+  const thanks = document.getElementById('thanks');
+  let answered = false;
 
-    <!-- Admin modal (password + dashboard) -->
-    <div class="admin-modal" id="adminModal">
-        <!-- Password step -->
-        <div class="password-box" id="passwordStep">
-            <h3>Panel Privado</h3>
-            <p>Introduce la clave para ver las elecciones</p>
-            <input type="password" id="adminPinInput" placeholder="• • • •" autocomplete="off">
-            <div class="pwd-error" id="pwdError"></div>
-            <div style="margin-top: 18px;">
-                <button class="btn-back" onclick="checkPin()">Entrar</button>
-                <button class="btn-back" style="margin-left: 10px; opacity: 0.6;" onclick="closeAdmin()">Cancelar</button>
-            </div>
-        </div>
+  // subtle 3D tilt on pointer move (desktop)
+  cards.forEach(card => {
+    card.addEventListener('mousemove', (e) => {
+      const rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const rotateX = ((y / rect.height) - 0.5) * -10;
+      const rotateY = ((x / rect.width) - 0.5) * 10;
+      card.style.transform = `perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`;
+    });
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = '';
+    });
+  });
 
-        <!-- Dashboard step -->
-        <div class="dashboard" id="dashboardStep" style="display:none;">
-            <div class="dash-header">
-                <h2>Elecciones Recibidas</h2>
-                <button class="dash-close" onclick="closeAdmin()">✕</button>
-            </div>
+  function spawnConfetti(){
+    const colors = ['#c9a6f0', '#8b5cf6', '#e7c6ff', '#5b2a86'];
+    for(let i=0; i<40; i++){
+      const piece = document.createElement('div');
+      piece.className = 'confetti';
+      const size = 6 + Math.random()*6;
+      piece.style.width = size + 'px';
+      piece.style.height = (size*0.4) + 'px';
+      piece.style.left = Math.random()*100 + 'vw';
+      piece.style.background = colors[Math.floor(Math.random()*colors.length)];
+      piece.style.animationDuration = (2.5 + Math.random()*2) + 's';
+      piece.style.animationDelay = (Math.random()*0.4) + 's';
+      thanks.appendChild(piece);
+      setTimeout(() => piece.remove(), 5000);
+    }
+  }
 
-            <div class="dash-total">
-                <div class="num" id="totalCount">0</div>
-                <div class="lbl">elecciones en total</div>
-            </div>
+  async function notify(value){
+    try{
+      await fetch(FORMSPREE_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          opcion_elegida: value,
+          fecha: new Date().toLocaleString('es-ES')
+        })
+      });
+    }catch(err){
+      // Si falla el envío, no se muestra ningún error en pantalla.
+      console.error('No se pudo enviar la notificación', err);
+    }
+  }
 
-            <div class="stat-cards" id="statCards"></div>
+  cards.forEach(card => {
+    card.addEventListener('click', () => {
+      if(answered) return;
+      answered = true;
 
-            <div class="dash-section-title">Historial</div>
-            <div class="selection-list" id="selectionList"></div>
+      const value = card.dataset.value;
+      card.classList.add('chosen');
+      card.style.transform = 'perspective(800px) translateY(-6px) scale(1.03)';
+      cardsWrap.classList.add('locked');
+      cards.forEach(c => c.setAttribute('disabled', 'true'));
 
-            <div class="dash-actions">
-                <button onclick="exportData()">⬇ Exportar CSV</button>
-                <button class="danger" onclick="clearData()">🗑 Borrar todo</button>
-            </div>
-        </div>
-    </div>
+      notify(value);
 
-    <script>
-        // ========== FLOATING PARTICLES ==========
-        function createParticles() {
-            const body = document.body;
-            for (let i = 0; i < 30; i++) {
-                const p = document.createElement('div');
-                p.className = 'particle';
-                p.style.left = Math.random() * 100 + 'vw';
-                p.style.width = (Math.random() * 3 + 1) + 'px';
-                p.style.height = p.style.width;
-                p.style.animationDuration = (Math.random() * 10 + 8) + 's';
-                p.style.animationDelay = (Math.random() * 10) + 's';
-                p.style.background = `hsl(${270 + Math.random() * 30}, 80%, ${60 + Math.random() * 30}%)`;
-                body.appendChild(p);
-            }
-        }
-        createParticles();
-
-        // ========== 3D BUTTERFLIES ON CANVAS ==========
-        const canvas = document.getElementById('butterflyCanvas');
-        const ctx = canvas.getContext('2d');
-
-        function resize() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        }
-        resize();
-        window.addEventListener('resize', resize);
-
-        class Butterfly {
-            constructor() {
-                this.reset();
-                this.y = Math.random() * canvas.height;
-            }
-
-            reset() {
-                this.x = Math.random() * canvas.width;
-                this.y = -50;
-                this.z = Math.random() * 0.6 + 0.4;
-                this.speedX = (Math.random() - 0.5) * 1.2;
-                this.speedY = Math.random() * 0.5 + 0.3;
-                this.wingAngle = 0;
-                this.wingSpeed = Math.random() * 0.08 + 0.06;
-                this.baseSize = Math.random() * 14 + 10;
-                this.wobble = Math.random() * Math.PI * 2;
-                this.wobbleSpeed = Math.random() * 0.02 + 0.01;
-                this.hue = 260 + Math.random() * 40;
-                this.lightness = 55 + Math.random() * 25;
-                this.opacity = this.z * 0.5 + 0.1;
-                this.rotation = (Math.random() - 0.5) * 0.3;
-            }
-
-            update() {
-                this.wingAngle += this.wingSpeed;
-                this.wobble += this.wobbleSpeed;
-                this.x += this.speedX + Math.sin(this.wobble) * 0.5;
-                this.y += this.speedY * this.z;
-                this.rotation = Math.sin(this.wobble) * 0.2;
-
-                if (this.y > canvas.height + 60 || this.x < -60 || this.x > canvas.width + 60) {
-                    this.reset();
-                }
-            }
-
-            draw() {
-                const size = this.baseSize * this.z;
-                const wingFlap = Math.sin(this.wingAngle) * 0.9;
-
-                ctx.save();
-                ctx.translate(this.x, this.y);
-                ctx.rotate(this.rotation);
-                ctx.scale(this.z, this.z);
-                ctx.globalAlpha = this.opacity;
-
-                // Shadow / glow
-                ctx.shadowBlur = 20 * this.z;
-                ctx.shadowColor = `hsla(${this.hue}, 80%, ${this.lightness}%, 0.4)`;
-
-                const color1 = `hsla(${this.hue}, 75%, ${this.lightness}%, 0.8)`;
-                const color2 = `hsla(${this.hue + 15}, 80%, ${this.lightness + 10}%, 0.6)`;
-                const color3 = `hsla(${this.hue - 10}, 70%, ${this.lightness - 5}%, 0.7)`;
-
-                // Left upper wing
-                ctx.save();
-                ctx.scale(wingFlap, 1);
-                ctx.beginPath();
-                ctx.moveTo(0, 0);
-                ctx.bezierCurveTo(-size * 1.2, -size * 0.8, -size * 1.5, -size * 1.6, -size * 0.3, -size * 1.2);
-                ctx.bezierCurveTo(-size * 0.1, -size * 0.8, 0, -size * 0.3, 0, 0);
-                let grad = ctx.createRadialGradient(- size * 0.5, -size * 0.6, 0, -size * 0.5, -size * 0.6, size);
-                grad.addColorStop(0, color2);
-                grad.addColorStop(1, color1);
-                ctx.fillStyle = grad;
-                ctx.fill();
-
-                // Left lower wing
-                ctx.beginPath();
-                ctx.moveTo(0, 0);
-                ctx.bezierCurveTo(-size * 1.0, size * 0.3, -size * 1.2, size * 1.0, -size * 0.2, size * 0.8);
-                ctx.bezierCurveTo(-size * 0.05, size * 0.5, 0, size * 0.2, 0, 0);
-                ctx.fillStyle = color3;
-                ctx.fill();
-                ctx.restore();
-
-                // Right upper wing
-                ctx.save();
-                ctx.scale(-wingFlap, 1);
-                ctx.beginPath();
-                ctx.moveTo(0, 0);
-                ctx.bezierCurveTo(-size * 1.2, -size * 0.8, -size * 1.5, -size * 1.6, -size * 0.3, -size * 1.2);
-                ctx.bezierCurveTo(-size * 0.1, -size * 0.8, 0, -size * 0.3, 0, 0);
-                grad = ctx.createRadialGradient(-size * 0.5, -size * 0.6, 0, -size * 0.5, -size * 0.6, size);
-                grad.addColorStop(0, color2);
-                grad.addColorStop(1, color1);
-                ctx.fillStyle = grad;
-                ctx.fill();
-
-                // Right lower wing
-                ctx.beginPath();
-                ctx.moveTo(0, 0);
-                ctx.bezierCurveTo(-size * 1.0, size * 0.3, -size * 1.2, size * 1.0, -size * 0.2, size * 0.8);
-                ctx.bezierCurveTo(-size * 0.05, size * 0.5, 0, size * 0.2, 0, 0);
-                ctx.fillStyle = color3;
-                ctx.fill();
-                ctx.restore();
-
-                // Body
-                ctx.beginPath();
-                ctx.ellipse(0, 0, size * 0.06, size * 0.5, 0, 0, Math.PI * 2);
-                ctx.fillStyle = `hsla(${this.hue}, 40%, 30%, 0.9)`;
-                ctx.fill();
-
-                // Antennae
-                ctx.strokeStyle = `hsla(${this.hue}, 50%, 60%, 0.6)`;
-                ctx.lineWidth = 0.8;
-                ctx.beginPath();
-                ctx.moveTo(0, -size * 0.4);
-                ctx.quadraticCurveTo(-size * 0.3, -size * 0.9, -size * 0.25, -size * 1.0);
-                ctx.stroke();
-                ctx.beginPath();
-                ctx.moveTo(0, -size * 0.4);
-                ctx.quadraticCurveTo(size * 0.3, -size * 0.9, size * 0.25, -size * 1.0);
-                ctx.stroke();
-
-                // Antenna tips
-                ctx.beginPath();
-                ctx.arc(-size * 0.25, -size * 1.0, 1.5, 0, Math.PI * 2);
-                ctx.arc(size * 0.25, -size * 1.0, 1.5, 0, Math.PI * 2);
-                ctx.fillStyle = `hsla(${this.hue}, 70%, 70%, 0.7)`;
-                ctx.fill();
-
-                ctx.restore();
-            }
-        }
-
-        const butterflies = [];
-        const numButterflies = 18;
-        for (let i = 0; i < numButterflies; i++) {
-            butterflies.push(new Butterfly());
-        }
-
-        function animate() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            butterflies.forEach(b => {
-                b.update();
-                b.draw();
-            });
-            requestAnimationFrame(animate);
-        }
-        animate();
-
-        // ========== 3D CARD TILT ==========
-        document.querySelectorAll('.card').forEach(card => {
-            card.addEventListener('mousemove', (e) => {
-                const rect = card.getBoundingClientRect();
-                const x = e.clientX - rect.left;
-                const y = e.clientY - rect.top;
-                const centerX = rect.width / 2;
-                const centerY = rect.height / 2;
-                const rotateX = (y - centerY) / centerY * -12;
-                const rotateY = (x - centerX) / centerX * 12;
-                card.style.transform = `translateY(-12px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.03)`;
-            });
-
-            card.addEventListener('mouseleave', () => {
-                card.style.transform = '';
-            });
-        });
-
-        // ========== SELECTION TRACKING ==========
-        // 🔑 CONFIGURACIÓN:
-        // 1) ADMIN_PIN: la clave para entrar al panel privado (cámbiala por la que quieras).
-        const ADMIN_PIN = '1234';
-
-        // 2) NOTIFICACIÓN POR TELEGRAM (¡recomendado! — mensaje instantáneo y privado)
-        //    Sigue estos 3 pasos para recibir un mensaje cuando tu amigue elija:
-        //
-        //    PASO 1 — Crea un bot:
-        //      • Abre Telegram y busca  @BotFather  → pulsa /newbot
-        //      • Dale un nombre y un usuario. Recibirás un TOKEN (largo, con dos puntos).
-        //      • Pega ese TOKEN aquí abajo en TELEGRAM_BOT_TOKEN.
-        //
-        //    PASO 2 — Consigue tu CHAT_ID:
-        //      • Abre el bot que acabas de crear y envíale cualquier mensaje (ej: "hola").
-        //      • Abre en el navegador:  https://api.telegram.org/bot<TU_TOKEN>/getUpdates
-        //        (reemplaza <TU_TOKEN> por tu token completo).
-        //      • En el resultado busca  "chat":{"id":123456789}  → copia ese número.
-        //      • Pégalo aquí abajo en TELEGRAM_CHAT_ID.
-        //
-        //    PASO 3 — ¡Listo! Cuando tu amigue toque una opción, te llegará el mensaje.
-        const TELEGRAM_BOT_TOKEN = '';
-        const TELEGRAM_CHAT_ID = '';
-
-        // 3) WEB3FORMS_KEY (alternativa: recibir un EMAIL).
-        //    Si prefieres email en lugar de Telegram, consigue una clave gratis en
-        //    https://web3forms.com (botón "Create Access Key") y pégala aquí.
-        const WEB3FORMS_KEY = '';
-
-        const OPTION_META = {
-            'Bono de Druni': { ico: '💄', order: 1 },
-            'Bono de tienda de arte': { ico: '🎨', order: 2 }
-        };
-
-        function loadSelections() {
-            try { return JSON.parse(localStorage.getItem('bono_selections') || '[]'); }
-            catch (e) { return []; }
-        }
-        function saveSelections(arr) {
-            localStorage.setItem('bono_selections', JSON.stringify(arr));
-        }
-
-        // Guarda la elección y envía notificación (Telegram o email)
-        function recordSelection(option) {
-            const entry = {
-                option: option,
-                time: new Date().toISOString()
-            };
-            const list = loadSelections();
-            list.push(entry);
-            saveSelections(list);
-
-            sendNotification(entry);
-        }
-
-        // Envía un mensaje con la elección (prioriza Telegram, luego email)
-        function sendNotification(entry) {
-            const d = new Date(entry.time);
-
-            // 1) TELEGRAM (mensaje instantáneo)
-            if (TELEGRAM_BOT_TOKEN.trim() !== '' && TELEGRAM_CHAT_ID.trim() !== '') {
-                const msg =
-                    '🦋 *¡Nueva elección recibida!*\n\n' +
-                    '🎁 Elección: *' + entry.option + '*\n' +
-                    '🕐 Hora: ' + d.toLocaleString('es-ES');
-                fetch('https://api.telegram.org/bot' + TELEGRAM_BOT_TOKEN + '/sendMessage', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        chat_id: TELEGRAM_CHAT_ID,
-                        text: msg,
-                        parse_mode: 'Markdown'
-                    })
-                }).catch(() => {});
-                return;
-            }
-
-            // 2) EMAIL (alternativa vía Web3Forms)
-            if (WEB3FORMS_KEY.trim() !== '') {
-                fetch('https://api.web3forms.com/submit', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                    body: JSON.stringify({
-                        access_key: WEB3FORMS_KEY,
-                        subject: '🦋 Nueva elección recibida — ' + entry.option,
-                        from_name: 'Página de Bonos',
-                        option: entry.option,
-                        timestamp: d.toLocaleString('es-ES'),
-                        message: 'Alguien eligió: ' + entry.option + ' (' + d.toLocaleString('es-ES') + ')'
-                    })
-                }).catch(() => {});
-            }
-        }
-
-        // ========== CELEBRATION ==========
-        function selectOption(option) {
-            recordSelection(option);                       // registra + email
-            const overlay = document.getElementById('celebrationOverlay');
-            const sub = document.getElementById('celebrationSub');
-            sub.textContent = `Has elegido: ${option}`;
-            overlay.classList.add('active');
-            launchConfetti();
-        }
-
-        function goBack() {
-            const overlay = document.getElementById('celebrationOverlay');
-            overlay.classList.remove('active');
-        }
-
-        function launchConfetti() {
-            const colors = ['#a855f7', '#c084fc', '#e9d5ff', '#7c3aed', '#f0abfc', '#d8b4fe', '#fbbf24', '#f472b6'];
-            for (let i = 0; i < 60; i++) {
-                setTimeout(() => {
-                    const confetti = document.createElement('div');
-                    confetti.className = 'confetti-piece';
-                    const size = Math.random() * 10 + 5;
-                    confetti.style.width = size + 'px';
-                    confetti.style.height = size + 'px';
-                    confetti.style.left = Math.random() * 100 + 'vw';
-                    confetti.style.top = '-10px';
-                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
-                    confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
-                    confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
-                    confetti.style.animationDelay = '0s';
-                    document.body.appendChild(confetti);
-                    setTimeout(() => confetti.remove(), 4500);
-                }, i * 30);
-            }
-        }
-
-        // ========== ADMIN PANEL ==========
-        const adminTrigger = document.getElementById('adminTrigger');
-        const adminModal = document.getElementById('adminModal');
-        const passwordStep = document.getElementById('passwordStep');
-        const dashboardStep = document.getElementById('dashboardStep');
-        const pinInput = document.getElementById('adminPinInput');
-
-        adminTrigger.addEventListener('click', openPassword);
-        pinInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') checkPin();
-        });
-
-        function openPassword() {
-            passwordStep.style.display = 'block';
-            dashboardStep.style.display = 'none';
-            adminModal.classList.add('active');
-            document.getElementById('pwdError').textContent = '';
-            pinInput.value = '';
-            setTimeout(() => pinInput.focus(), 100);
-        }
-
-        function checkPin() {
-            if (pinInput.value === ADMIN_PIN) {
-                passwordStep.style.display = 'none';
-                dashboardStep.style.display = 'block';
-                renderDashboard();
-            } else {
-                const err = document.getElementById('pwdError');
-                err.textContent = 'Clave incorrecta. Inténtalo de nuevo.';
-                pinInput.value = '';
-                pinInput.style.borderColor = 'rgba(248,113,113,0.6)';
-                setTimeout(() => pinInput.style.borderColor = '', 600);
-            }
-        }
-
-        function closeAdmin() {
-            adminModal.classList.remove('active');
-        }
-
-        function renderDashboard() {
-            const list = loadSelections();
-            const total = list.length;
-
-            // Total
-            document.getElementById('totalCount').textContent = total;
-
-            // Stat cards per option
-            const counts = {};
-            Object.keys(OPTION_META).forEach(k => counts[k] = 0);
-            list.forEach(e => { if (counts[e.option] !== undefined) counts[e.option]++; });
-
-            const statCards = document.getElementById('statCards');
-            statCards.innerHTML = '';
-            const maxCount = Math.max(1, ...Object.values(counts));
-            Object.keys(OPTION_META)
-                .sort((a, b) => OPTION_META[a].order - OPTION_META[b].order)
-                .forEach(k => {
-                    const c = counts[k];
-                    const pct = Math.round((c / maxCount) * 100);
-                    const card = document.createElement('div');
-                    card.className = 'stat-card';
-                    card.innerHTML = `
-                        <div class="ico">${OPTION_META[k].ico}</div>
-                        <div class="name">${k}</div>
-                        <div class="count">${c}</div>
-                        <div class="bar"><span style="width:${pct}%"></span></div>`;
-                    statCards.appendChild(card);
-                });
-
-            // History list (most recent first)
-            const selectionList = document.getElementById('selectionList');
-            selectionList.innerHTML = '';
-            if (total === 0) {
-                selectionList.innerHTML = '<div class="empty-state">Aún no hay elecciones. Cuando alguien elija una opción, aparecerá aquí. 🦋</div>';
-                return;
-            }
-            [...list].reverse().forEach((e, i) => {
-                const d = new Date(e.time);
-                const meta = OPTION_META[e.option] || { ico: '🎁' };
-                const item = document.createElement('div');
-                item.className = 'selection-item';
-                item.style.animationDelay = (i * 0.05) + 's';
-                item.innerHTML = `
-                    <div class="si-ico">${meta.ico}</div>
-                    <div class="si-name">${e.option}</div>
-                    <div class="si-time">${d.toLocaleDateString('es-ES')}<br>${d.toLocaleTimeString('es-ES')}</div>`;
-                selectionList.appendChild(item);
-            });
-        }
-
-        function exportData() {
-            const list = loadSelections();
-            if (list.length === 0) { alert('No hay datos para exportar.'); return; }
-            const rows = [['Opción', 'Fecha y hora']];
-            list.forEach(e => {
-                const d = new Date(e.time);
-                rows.push([e.option, d.toLocaleString('es-ES')]);
-            });
-            const csv = rows.map(r => r.map(c => `"${c}"`).join(',')).join('\n');
-            const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'elecciones.csv';
-            a.click();
-            URL.revokeObjectURL(url);
-        }
-
-        function clearData() {
-            if (confirm('¿Seguro que quieres borrar todas las elecciones guardadas?')) {
-                saveSelections([]);
-                renderDashboard();
-            }
-        }
-
-        // Revisa periódicamente si hay elecciones nuevas (mantiene el panel al día)
-        let lastSeenCount = loadSelections().length;
-        setInterval(() => {
-            const n = loadSelections().length;
-            if (n > lastSeenCount) {
-                const latest = loadSelections()[n - 1];
-                showLiveToast(latest.option);
-                if (adminModal.classList.contains('active') && dashboardStep.style.display !== 'none') {
-                    renderDashboard();
-                }
-            }
-            lastSeenCount = n;
-        }, 1500);
-
-        function showLiveToast(option) {
-            const meta = OPTION_META[option] || { ico: '🎁' };
-            const toast = document.getElementById('liveToast');
-            toast.textContent = `${meta.ico} Nueva elección: ${option}`;
-            toast.classList.add('show');
-            clearTimeout(toast._t);
-            toast._t = setTimeout(() => toast.classList.remove('show'), 3500);
-        }
-
-        // Cerrar el panel con la tecla Escape
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && adminModal.classList.contains('active')) closeAdmin();
-        });
-    </script>
+      setTimeout(() => {
+        thanks.classList.add('show');
+        spawnConfetti();
+      }, 550);
+    });
+  });
+</script>
 </body>
 </html>
